@@ -1,0 +1,9 @@
+# Local build and runtime artifacts
+*.exe
+*.obj
+*.o
+autonomous_time_account
+time_account_data.json
+time_account_error.log
+*.broken_*.json
+*.tmp
