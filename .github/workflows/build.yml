@@ -27,7 +27,7 @@ jobs:
         shell: cmd
         run: |
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
-          cl /nologo /std:c11 /W4 /WX /wd4505 /utf-8 /O2 /DATA_GUI autonomous_monthly_time_account.c user32.lib gdi32.lib /Fe:autonomous_time_account_gui.exe /link /SUBSYSTEM:WINDOWS
+          cl /nologo /std:c11 /W4 /WX /wd4505 /utf-8 /O2 /MT /DATA_GUI autonomous_monthly_time_account.c user32.lib gdi32.lib /Fe:autonomous_time_account_gui.exe /link /SUBSYSTEM:WINDOWS
           dumpbin /headers autonomous_time_account_gui.exe | findstr /C:"Windows GUI"
       - name: Verify GUI startup
         shell: pwsh
