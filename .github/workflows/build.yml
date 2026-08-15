@@ -27,11 +27,15 @@ jobs:
         shell: cmd
         run: |
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
-          cl /nologo /std:c11 /W4 /WX /utf-8 /O2 autonomous_monthly_time_account.c /Fe:autonomous_time_account.exe
-      - name: Startup smoke test
-        shell: cmd
-        run: (echo 0)|autonomous_time_account.exe
+          cl /nologo /std:c11 /W4 /WX /wd4505 /utf-8 /O2 /DATA_GUI autonomous_monthly_time_account.c user32.lib gdi32.lib /Fe:autonomous_time_account_gui.exe /link /SUBSYSTEM:WINDOWS
+      - name: Verify GUI subsystem and startup
+        shell: pwsh
+        run: |
+          $headers = & dumpbin /headers autonomous_time_account_gui.exe
+          if ($headers -notmatch "Windows GUI") { throw "Executable is not a Windows GUI subsystem binary" }
+          $process = Start-Process -FilePath .\autonomous_time_account_gui.exe -ArgumentList "--self-test" -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "GUI self-test failed with exit code $($process.ExitCode)" }
       - uses: actions/upload-artifact@v4
         with:
-          name: autonomous-time-account-windows-x64
-          path: autonomous_time_account.exe
+          name: autonomous-time-account-windows-gui-x64
+          path: autonomous_time_account_gui.exe

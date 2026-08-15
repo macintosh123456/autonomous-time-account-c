@@ -1,8 +1,9 @@
 # 自主月結時間帳戶制試算器（純 C11 單檔版）
 
 這是 Python v2 試算器的純 C11 版本。程式本體只有一個 `.c` 檔，不需要
-cJSON 或其他第三方函式庫；下載後可直接編譯成 Windows、Linux 或 macOS
-命令列程式。
+cJSON 或其他第三方函式庫。Windows build 是原生 Win32 GUI：雙擊後直接
+開啟視窗，以按鈕與輸入對話框操作，不會出現黑色主控台；Linux/macOS
+仍可由同一個來源檔編譯成命令列程式。
 
 > 本程式用於制度規劃與試算，不構成台灣勞動法合規判定。
 
@@ -30,7 +31,7 @@ R = S + H
 - 加班費／補休分帳
 - 連續 24 小時完整休息權紀錄
 - 月底關帳及季末考核旗標
-- Windows UTF-8 主控台、離開停留及錯誤紀錄
+- 原生 Windows GUI、UTF-8 中文介面與錯誤對話框
 
 ## 編譯
 
@@ -48,19 +49,30 @@ clang -std=c11 -Wall -Wextra -Wpedantic -O2 \
   autonomous_monthly_time_account.c -o autonomous_time_account
 ```
 
-MSVC Developer Command Prompt：
+Windows GUI（MSVC Developer Command Prompt）：
 
 ```bat
-cl /nologo /std:c11 /W4 /utf-8 /O2 autonomous_monthly_time_account.c
+cl /nologo /std:c11 /W4 /utf-8 /O2 /DATA_GUI ^
+  autonomous_monthly_time_account.c user32.lib gdi32.lib ^
+  /Fe:autonomous_time_account_gui.exe /link /SUBSYSTEM:WINDOWS
+```
+
+Windows GUI（MinGW GCC）：
+
+```bat
+gcc -std=c11 -O2 -DATA_GUI -mwindows autonomous_monthly_time_account.c ^
+  -o autonomous_time_account_gui.exe -luser32 -lgdi32
 ```
 
 ## 執行
 
-Windows 可以雙擊 `autonomous_time_account.exe`，或在命令列執行：
+Windows 可以直接雙擊：
 
-```sh
-./autonomous_time_account
+```text
+autonomous_time_account_gui.exe
 ```
+
+Linux/macOS 的命令列 build 則執行 `./autonomous_time_account`。
 
 第一次執行時，程式會在執行檔所在目錄建立：
 
@@ -79,5 +91,7 @@ time_account_data.json
 
 ## 自動建置
 
-GitHub Actions 會在 Ubuntu 使用 GCC、在 Windows 使用 MSVC 編譯並執行啟動
-煙霧測試；Windows 成品會以 workflow artifact 提供下載。
+GitHub Actions 會在 Ubuntu 使用 GCC 驗證命令列版本，在 Windows 使用 MSVC
+編譯原生 GUI。CI 會檢查 PE 子系統確實為 `Windows GUI`，再執行無視窗自測。
+下載 artifact 名稱為 `autonomous-time-account-windows-gui-x64`，內容是
+`autonomous_time_account_gui.exe`。
