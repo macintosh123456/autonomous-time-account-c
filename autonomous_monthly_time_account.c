@@ -63,7 +63,7 @@ static void copy_s(char *dst, size_t cap, const char *src) {
 static void now_s(char *out, size_t cap) { time_t t=time(NULL); struct tm *p=localtime(&t); if(p) strftime(out,cap,"%Y-%m-%d %H:%M:%S",p); else copy_s(out,cap,"unknown"); }
 static void make_id(char out[SID]) { unsigned long long v=((unsigned long long)time(NULL)<<20) ^ ((unsigned long long)clock()<<4) ^ ++id_counter; snprintf(out,SID,"%012llx",v & 0xffffffffffffULL); }
 static void rule(char c) { int i; for(i=0;i<72;i++) putchar(c); putchar('\n'); }
-static void pause_enter(void) { char b[8]; printf("\n按 Enter 繼續..."); fflush(stdout); (void)fgets(b,sizeof b,stdin); }
+static void pause_enter(void) { char b[8]; printf("\n按 Enter 繼續..."); fflush(stdout); if(!fgets(b,sizeof b,stdin)) clearerr(stdin); }
 
 static int read_line(const char *prompt, char *out, size_t cap, int blank_ok) {
     for (;;) { printf("%s",prompt); fflush(stdout); if(!fgets(out,(int)cap,stdin)) return 0; trim_newline(out); if(blank_ok||out[0]) return 1; puts("不可空白，請重新輸入。"); }
