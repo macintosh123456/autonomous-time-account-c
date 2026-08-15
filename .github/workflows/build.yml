@@ -1,0 +1,38 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-gcc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile with GCC
+        run: >-
+          gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -O2
+          autonomous_monthly_time_account.c -o autonomous_time_account
+      - name: Startup smoke test
+        run: printf '0\n' | ./autonomous_time_account
+
+  windows-msvc:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile with MSVC
+        shell: cmd
+        run: >-
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          && cl /nologo /std:c11 /W4 /WX /utf-8 /O2
+          autonomous_monthly_time_account.c /Fe:autonomous_time_account.exe
+      - name: Startup smoke test
+        shell: cmd
+        run: (echo 0)|autonomous_time_account.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: autonomous-time-account-windows-x64
+          path: autonomous_time_account.exe
